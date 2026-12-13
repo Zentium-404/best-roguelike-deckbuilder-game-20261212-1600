@@ -22,6 +22,51 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Refuse incomplete inputs before creating or copying anything into the output directory.
+const refusals: string[] = [];
+try {
+  if (!lstatSync(join(here, 'game', 'index.html')).isFile()) refusals.push('game/index.html is not a plain file');
+} catch {
+  refusals.push('game/index.html is missing or cannot be read');
+}
+const shotsDir = join(here, 'screenshots');
+try {
+  if (!lstatSync(shotsDir).isDirectory()) throw new Error('not a directory');
+  const shots = readdirSync(shotsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  const files = shots.filter((e) => e.isFile());
+  if (files.length < 3 || files.length > 4) refusals.push(`screenshots/ holds ${files.length} files (requires 3 or 4 PNG or JPEG screenshots)`);
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  for (const e of shots) {
+    const shown = `screenshots/${JSON.stringify(e.name)}`;
+    if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(e.name)) refusals.push(`${shown}: a name is letters, digits and . _ -, 1 to 128 characters, not starting with . or -`);
+    if (!e.isFile()) {
+      refusals.push(`${shown} is not a plain file`);
+      continue;
+    }
+    try {
+      const path = join(shotsDir, e.name);
+      const bytes = lstatSync(path).size;
+      if (bytes >= 262144) refusals.push(`${shown} is ${bytes} bytes (must be under 256 KiB)`);
+      const head = Buffer.alloc(8);
+      const fd = openSync(path, 'r');
+      try {
+        readSync(fd, head, 0, 8, 0);
+      } finally {
+        closeSync(fd);
+      }
+      if (!head.equals(png) && !(head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff)) refusals.push(`${shown} is neither a PNG nor a JPEG`);
+    } catch {
+      refusals.push(`${shown} cannot be read`);
+    }
+  }
+} catch {
+  refusals.push('screenshots/ is missing, not a directory or cannot be read');
+}
+if (refusals.length > 0) {
+  for (const line of refusals) console.error(`main.ts: refusing submission: ${line}`);
+  process.exit(1);
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
