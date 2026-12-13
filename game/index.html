@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a1611">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="Emberveil: an offline, lantern-lit roguelike deckbuilder. Carry the last light into the cinderwood.">
+    <title>Emberveil · The Last Light</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1611'/%3E%3Cpath d='M9 11h14l-2 15H11zM9 11l7-6 7 6M16 14v8' fill='none' stroke='%23d96f32' stroke-width='2'/%3E%3C/svg%3E">
+    <!-- System serif and monospace fonts; no downloads or external assets. -->
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="overlay"></div>
+    <div id="pause" hidden>
+      <section class="pause-panel" role="status" aria-label="Game paused">
+        <span class="eyebrow">THE FLAME WAITS</span>
+        <h2>Lantern shuttered</h2>
+        <p>Your pilgrimage is paused while this tab is hidden.</p>
+      </section>
+    </div>
+    <noscript>Emberveil needs JavaScript to light the lantern.</noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
